@@ -61,8 +61,6 @@ PitchExtractorType: TypeAlias = Literal[
     "fcpe_onnx",
 ]
 
-ServerAudioDeviceType: TypeAlias = Literal["audioinput", "audiooutput"]
-
 RVCSampleMode: TypeAlias = Literal[
     "production",
     "testAll",

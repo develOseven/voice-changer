@@ -5,18 +5,20 @@ import torch
 import numpy as np
 import logging
 from const import VoiceChangerType
-from data.ModelSlot import ModelSlots
+from voiceconversion.data.ModelSlot import ModelSlots
 
 from voice_changer.IORecorder import IORecorder
-from voice_changer.VoiceChangerSettings import VoiceChangerSettings
-from voice_changer.utils.Timer import Timer2
-from voice_changer.utils.VoiceChangerModel import AudioInOutFloat, VoiceChangerModel
+from voiceconversion.VoiceChangerSettings import VoiceChangerSettings
+from voiceconversion.utils.Timer import Timer2
+from voiceconversion.utils.VoiceChangerModel import AudioInOutFloat, VoiceChangerModel
 from Exceptions import (
     VoiceChangerIsNotSelectedException,
 )
-from voice_changer.common.deviceManager.DeviceManager import DeviceManager
+from voiceconversion.common.deviceManager.DeviceManager import DeviceManager
+
 
 logger = logging.getLogger(__name__)
+
 
 class VoiceChangerV2:
     def __init__(self, settings: VoiceChangerSettings):

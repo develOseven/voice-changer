@@ -9,9 +9,10 @@ from restapi.mods.FileUploader import upload_file
 from voice_changer.VoiceChangerManager import VoiceChangerManager
 
 from const import UPLOAD_DIR
-from voice_changer.utils.LoadModelParams import LoadModelParamFile, LoadModelParams
+from voiceconversion.utils.LoadModelParams import LoadModelParamFile, LoadModelParams
 import logging
 logger = logging.getLogger(__name__)
+
 
 class MMVC_Rest_Fileuploader:
     def __init__(self, voiceChangerManager: VoiceChangerManager):

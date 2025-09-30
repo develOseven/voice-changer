@@ -1,14 +1,13 @@
-import json
-import os
 import asyncio
+import json
+import logging
+import os
 from typing import Any, Tuple
-
 from const import RVCSampleMode, getSampleJsonAndModelIds
 from data.ModelSample import ModelSamples, generateModelSample
-from data.ModelSlot import ModelSlot, RVCModelSlot
-import logging
-from voice_changer.ModelSlotManager import ModelSlotManager
-from voice_changer.RVC.RVCModelSlotGenerator import RVCModelSlotGenerator
+from voiceconversion.data.ModelSlot import ModelSlot, RVCModelSlot
+from voiceconversion.ModelSlotManager import ModelSlotManager
+from voiceconversion.RVC.RVCModelSlotGenerator import RVCModelSlotGenerator
 from downloader.Downloader import download
 
 logger = logging.getLogger(__name__)

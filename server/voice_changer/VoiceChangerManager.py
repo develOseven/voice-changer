@@ -3,19 +3,19 @@ import os
 import sys
 import shutil
 import numpy as np
-from downloader.SampleDownloader import downloadSample, getSampleInfos
 import logging
-from voice_changer.Local.ServerAudio import ServerAudio, ServerAudioCallbacks
-from voice_changer.ModelSlotManager import ModelSlotManager
-from voice_changer.RVC.RVCModelMerger import RVCModelMerger
+from downloader.SampleDownloader import downloadSample, getSampleInfos
+from voiceconversion.Local.ServerAudio import ServerAudio, ServerAudioCallbacks
+from voiceconversion.ModelSlotManager import ModelSlotManager
+from voiceconversion.RVC.RVCModelMerger import RVCModelMerger
 from const import STORED_SETTING_FILE, UPLOAD_DIR
-from voice_changer.VoiceChangerSettings import VoiceChangerSettings
+from voiceconversion.VoiceChangerSettings import VoiceChangerSettings
 from voice_changer.VoiceChangerV2 import VoiceChangerV2
-from voice_changer.utils.LoadModelParams import LoadModelParamFile, LoadModelParams
-from voice_changer.utils.ModelMerger import MergeElement, ModelMergerRequest
-from voice_changer.utils.VoiceChangerModel import AudioInOutFloat
+from voiceconversion.utils.LoadModelParams import LoadModelParams
+from voiceconversion.utils.ModelMerger import MergeElement, ModelMergerRequest
+from voiceconversion.utils.VoiceChangerModel import AudioInOutFloat
 from settings import get_settings
-from voice_changer.common.deviceManager.DeviceManager import DeviceManager
+from voiceconversion.common.deviceManager.DeviceManager import DeviceManager
 from Exceptions import (
     PipelineNotInitializedException,
     VoiceChangerIsNotSelectedException,
@@ -23,8 +23,8 @@ from Exceptions import (
 from traceback import format_exc
 from typing import Callable, Any
 
-from voice_changer.RVC.RVCr2 import RVCr2
-from voice_changer.RVC.RVCModelSlotGenerator import RVCModelSlotGenerator  # 起動時にインポートするとパラメータが取れない。
+from voiceconversion.RVC.RVCr2 import RVCr2
+from voiceconversion.RVC.RVCModelSlotGenerator import RVCModelSlotGenerator  # 起動時にインポートするとパラメータが取れない。
 
 logger = logging.getLogger(__name__)
 
@@ -155,7 +155,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
             self.vc.set_slot_info(slotInfo)
         elif slotInfo.voiceChangerType == "RVC":
             logger.info("Loading RVC...")
-            self.vc.initialize(RVCr2(slotInfo, self.settings))
+            self.vc.initialize(RVCr2(self.params.model_dir, slotInfo, self.settings))
         else:
             logger.error(f"Unknown voice changer model: {slotInfo.voiceChangerType}")
 
@@ -232,7 +232,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
         # Slots range is 0-499
         slot = len(self.modelSlotManager.getAllSlotInfo()) - 1
         if req.voiceChangerType == "RVC":
-            RVCModelMerger.merge_models(self.params, req, slot)
+            RVCModelMerger.merge_models(self.params.model_dir, req, slot)
         return self.get_info()
 
     def setEmitTo(self, emitTo: Callable[[Any], None]):
