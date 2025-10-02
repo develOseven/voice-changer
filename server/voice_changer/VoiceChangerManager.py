@@ -4,13 +4,14 @@ import sys
 import shutil
 import numpy as np
 import logging
+from const import TMP_DIR
 from downloader.SampleDownloader import downloadSample, getSampleInfos
 from voiceconversion.Local.ServerAudio import ServerAudio, ServerAudioCallbacks
 from voiceconversion.ModelSlotManager import ModelSlotManager
 from voiceconversion.RVC.RVCModelMerger import RVCModelMerger
 from const import STORED_SETTING_FILE, UPLOAD_DIR
 from voiceconversion.VoiceChangerSettings import VoiceChangerSettings
-from voice_changer.VoiceChangerV2 import VoiceChangerV2
+from voiceconversion.VoiceChangerV2 import VoiceChangerV2
 from voiceconversion.utils.LoadModelParams import LoadModelParams
 from voiceconversion.utils.ModelMerger import MergeElement, ModelMergerRequest
 from voiceconversion.utils.VoiceChangerModel import AudioInOutFloat
@@ -48,7 +49,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
         logger.info("Initializing...")
         self.params = get_settings()
 
-        self.modelSlotManager = ModelSlotManager.get_instance(self.params.model_dir)
+        self.modelSlotManager = ModelSlotManager.get_instance(self.params.model_dir, UPLOAD_DIR)
         # スタティックな情報を収集
 
         self.settings = VoiceChangerSettings()
@@ -63,7 +64,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
         self.devices = self.device_manager.list_devices()
         self.device_manager.initialize(self.settings.gpu, self.settings.forceFp32, self.settings.disableJit)
 
-        self.vc = VoiceChangerV2(self.settings)
+        self.vc = VoiceChangerV2(self.settings, TMP_DIR)
         self.server_audio = ServerAudio(self, self.settings)
 
         logger.info("Initialized.")
@@ -115,7 +116,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
 
         # メタデータ作成(各VCで定義)
         if params.voiceChangerType == "RVC":
-            slotInfo = RVCModelSlotGenerator.load_model(params)
+            slotInfo = RVCModelSlotGenerator.load_model(params, self.params.model_dir)
             self.modelSlotManager.save_model_slot(params.slot, slotInfo)
 
         logger.info(f"params, {params}")
@@ -155,7 +156,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
             self.vc.set_slot_info(slotInfo)
         elif slotInfo.voiceChangerType == "RVC":
             logger.info("Loading RVC...")
-            self.vc.initialize(RVCr2(self.params.model_dir, slotInfo, self.settings))
+            self.vc.initialize(RVCr2(self.params.model_dir, self.params.content_vec_500_onnx, slotInfo, self.settings))
         else:
             logger.error(f"Unknown voice changer model: {slotInfo.voiceChangerType}")
 
@@ -200,7 +201,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
 
         return self.get_info()
 
-    def change_voice(self, receivedData: AudioInOutFloat) -> tuple[AudioInOutFloat, tuple, tuple | None]:
+    def change_voice(self, receivedData: AudioInOutFloat) -> tuple[AudioInOutFloat, float, list[int], tuple | None]:
         if self.settings.passThrough:  # パススルー
             vol = float(np.sqrt(
                 np.square(receivedData).mean(dtype=np.float32)

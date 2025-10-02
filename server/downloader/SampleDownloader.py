@@ -3,7 +3,7 @@ import json
 import logging
 import os
 from typing import Any, Tuple
-from const import RVCSampleMode, getSampleJsonAndModelIds
+from const import RVCSampleMode, getSampleJsonAndModelIds, UPLOAD_DIR
 from data.ModelSample import ModelSamples, generateModelSample
 from voiceconversion.data.ModelSlot import ModelSlot, RVCModelSlot
 from voiceconversion.ModelSlotManager import ModelSlotManager
@@ -70,7 +70,7 @@ def _generateSampleList(sampleJsons: list[str]):
 
 async def _downloadSamples(samples: list[ModelSamples], sampleModelIds: list[Tuple[str, Any]], model_dir: str, slotIndex: list[int]):
     downloadParams = []
-    modelSlotManager = ModelSlotManager.get_instance(model_dir)
+    modelSlotManager = ModelSlotManager.get_instance(model_dir, UPLOAD_DIR)
 
     for i, initSampleId in enumerate(sampleModelIds):
         targetSampleId = initSampleId[0]

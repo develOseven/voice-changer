@@ -74,3 +74,8 @@ start_trainer.sh
 
 # venv
 venv/
+
+# pyenv
+.python-version
+
+.vscode
