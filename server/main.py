@@ -16,11 +16,12 @@ import time
 import logging
 from datetime import datetime
 import argparse
-from downloader.WeightDownloader import downloadWeight
+from voiceconversion.downloader.WeightDownloader import downloadWeight
 from downloader.SampleDownloader import downloadInitialSamples
 from mods.ssl import create_self_signed_cert
 from webbrowser import open_new_tab
 from settings import get_settings
+from const import ASSETS_FILE
 
 
 # Direct copy from distutils.util.strtobool
@@ -104,7 +105,7 @@ async def main(args):
     logger.info(f"Voice changer version: {get_version()} {get_edition()}")
     # ダウンロード(Weight)
 
-    await downloadWeight(settings)
+    await downloadWeight(settings.pretrained_weights_dir, ASSETS_FILE)
 
     try:
         await downloadInitialSamples(settings.sample_mode, settings.model_dir)

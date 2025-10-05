@@ -8,7 +8,7 @@ from data.ModelSample import ModelSamples, generateModelSample
 from voiceconversion.data.ModelSlot import ModelSlot, RVCModelSlot
 from voiceconversion.ModelSlotManager import ModelSlotManager
 from voiceconversion.RVC.RVCModelSlotGenerator import RVCModelSlotGenerator
-from downloader.Downloader import download
+from voiceconversion.downloader.Downloader import download
 
 logger = logging.getLogger(__name__)
 

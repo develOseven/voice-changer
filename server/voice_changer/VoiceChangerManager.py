@@ -26,6 +26,7 @@ from typing import Callable, Any
 
 from voiceconversion.RVC.RVCr2 import RVCr2
 from voiceconversion.RVC.RVCModelSlotGenerator import RVCModelSlotGenerator  # 起動時にインポートするとパラメータが取れない。
+from voiceconversion.downloader.WeightDownloader import CONTENT_VEC_500_ONNX
 
 logger = logging.getLogger(__name__)
 
@@ -153,10 +154,15 @@ class VoiceChangerManager(ServerAudioCallbacks):
         })
 
         if slotInfo.voiceChangerType == self.vc.get_type():
-            self.vc.set_slot_info(slotInfo)
+            self.vc.set_slot_info(slotInfo, self.params.pretrained_weights_dir)
         elif slotInfo.voiceChangerType == "RVC":
             logger.info("Loading RVC...")
-            self.vc.initialize(RVCr2(self.params.model_dir, self.params.content_vec_500_onnx, slotInfo, self.settings))
+            self.vc.initialize(RVCr2(
+                self.params.model_dir,
+                os.path.join(self.params.pretrained_weights_dir, CONTENT_VEC_500_ONNX),
+                slotInfo, self.settings),
+                self.params.pretrained_weights_dir,
+            )
         else:
             logger.error(f"Unknown voice changer model: {slotInfo.voiceChangerType}")
 
@@ -197,7 +203,7 @@ class VoiceChangerManager(ServerAudioCallbacks):
             self.update_settings('outputSampleRate', self.settings.serverAudioSampleRate)
 
         self.server_audio.update_settings(key, val, old_value)
-        self.vc.update_settings(key, val, old_value)
+        self.vc.update_settings(key, val, old_value, self.params.pretrained_weights_dir)
 
         return self.get_info()
 
